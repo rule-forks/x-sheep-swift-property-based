@@ -1,13 +1,13 @@
 // Adapted from https://github.com/pointfreeco/swift-gen
 // Copyright (c) 2019 Point-Free, Inc. MIT License
+// next() is adapted from https://github.com/mattgallagher/CwlUtils
+// Copyright (c) 2017 Matt Gallagher. ISC License
 
-/// Pseudo-random generator.
-///
-/// The algorithm used is `xoshiro256**`: http://xoshiro.di.unimi.it.
+import Binary
+import IETF_RFC_4648
+
 public struct Xoshiro: RandomNumberGenerator, BitwiseCopyable, Sendable {
     @usableFromInline var state: (UInt64, UInt64, UInt64, UInt64)
-
-    public var currentState: (UInt64, UInt64, UInt64, UInt64) { state }
 
     @inlinable
     public init() {
@@ -18,21 +18,6 @@ public struct Xoshiro: RandomNumberGenerator, BitwiseCopyable, Sendable {
     @inlinable
     public init(seed: (UInt64, UInt64, UInt64, UInt64)) {
         self.state = seed
-    }
-
-    @inlinable
-    public mutating func next() -> UInt64 {
-        // Adopted from https://github.com/mattgallagher/CwlUtils/blob/0bfc4587d01cfc796b6c7e118fc631333dd8ab33/Sources/CwlUtils/CwlRandom.swift
-        let x = self.state.1 &* 5
-        let result = ((x &<< 7) | (x &>> 57)) &* 9
-        let t = self.state.1 &<< 17
-        self.state.2 ^= self.state.0
-        self.state.3 ^= self.state.1
-        self.state.1 ^= self.state.2
-        self.state.0 ^= self.state.3
-        self.state.2 ^= t
-        self.state.3 = (self.state.3 &<< 45) | (self.state.3 &>> 19)
-        return result
     }
 }
 
@@ -49,40 +34,50 @@ extension Xoshiro: Hashable {
     }
 }
 
-#if canImport(Foundation)
-import Foundation
-
 extension Xoshiro: SeededRandomNumberGenerator {
     public typealias Seed = String
 
     public init?(seed: String) {
-        guard let data = Data(base64Encoded: seed),
-            data.count == MemoryLayout<UInt64>.size * 4
+        guard
+            let bytes = IETF.RFC.`4648`.Base64.decode(
+                seed,
+                strictness: .init(rejectWhitespace: true, rejectNonzeroTrailingBits: false)
+            ),
+            bytes.count == 32,
+            let first = UInt64(bytes: bytes[0..<8]),
+            let second = UInt64(bytes: bytes[8..<16]),
+            let third = UInt64(bytes: bytes[16..<24]),
+            let fourth = UInt64(bytes: bytes[24..<32])
         else { return nil }
 
-        let state = data.withUnsafeBytes {
-            let pointer = $0.bindMemory(to: UInt64.self)
-            return (pointer[0], pointer[1], pointer[2], pointer[3])
-        }
-
-        self.init(seed: state)
+        self.init(seed: (first, second, third, fourth))
     }
 
     public var currentSeed: String {
-        let bytes: ContiguousArray = [currentState.0, currentState.1, currentState.2, currentState.3]
-        let data = bytes.withUnsafeBufferPointer { Data(buffer: $0) }
-        return data.base64EncodedString()
+        let bytes = [state.0, state.1, state.2, state.3].flatMap { word -> [Byte] in word.bytes() }
+        return IETF.RFC.`4648`.Base64.Wrapper(bytes).encoded()
     }
 
     var traitHint: String {
         "(\"\(currentSeed)\")"
     }
 }
-#else
-extension Xoshiro: SeededRandomNumberGenerator {
-    public typealias Seed = (UInt64, UInt64, UInt64, UInt64)
 
-    public var currentSeed: Seed { currentState }
-    var traitHint: String { "\(currentState)" }
+extension Xoshiro {
+
+    public var currentState: (UInt64, UInt64, UInt64, UInt64) { state }
+
+    @inlinable
+    public mutating func next() -> UInt64 {
+        let x = self.state.1 &* 5
+        let result = ((x &<< 7) | (x &>> 57)) &* 9
+        let t = self.state.1 &<< 17
+        self.state.2 ^= self.state.0
+        self.state.3 ^= self.state.1
+        self.state.1 ^= self.state.2
+        self.state.0 ^= self.state.3
+        self.state.2 ^= t
+        self.state.3 = (self.state.3 &<< 45) | (self.state.3 &>> 19)
+        return result
+    }
 }
-#endif

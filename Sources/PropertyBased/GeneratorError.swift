@@ -1,18 +1,18 @@
-//
-//  GeneratorError.swift
-//  PropertyBased
-//
-//  Created by Lennard Sprong on 13/08/2026.
-//
-
 #if canImport(Foundation)
-import Foundation
+    public import Foundation
 #endif
 
-/// Errors that may be thrown by a generator.
 public enum GeneratorError: Equatable, Error, CustomStringConvertible {
-    /// A generator failed to generate a valid value within the specified amount of attempts.
     case runLimitExceeded(Int)
+}
+
+#if canImport(Foundation)
+    extension GeneratorError: LocalizedError {
+        public var localizedDescription: String { description }
+    }
+#endif
+
+extension GeneratorError {
 
     public var description: String {
         switch self {
@@ -21,9 +21,3 @@ public enum GeneratorError: Equatable, Error, CustomStringConvertible {
         }
     }
 }
-
-#if canImport(Foundation)
-extension GeneratorError: LocalizedError {
-    public var localizedDescription: String { description }
-}
-#endif

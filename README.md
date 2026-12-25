@@ -1,143 +1,53 @@
-# PropertyBased
+# x-sheep-swift-property-based
 
-[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fx-sheep%2Fswift-property-based%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/x-sheep/swift-property-based)
-[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fx-sheep%2Fswift-property-based%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/x-sheep/swift-property-based)
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
-PropertyBased is a Swift 6 library that enables Property-Based Testing in `swift-testing`, similar to QuickCheck for Haskell or FsCheck for F# and C#.
+A fork of `x-sheep/swift-property-based`. Not affiliated with `x-sheep`.
 
-Property-Based Testing can be used as an alternative for (or in addition to) testing with hardcoded values.
+The API of [PropertyBased](https://github.com/x-sheep/swift-property-based) 2.1.0, over rule.codes: tests that run on many random values, and that reduce a failing value to a small one.
 
-## Features
+Code that is written against the original builds against this package when its manifest changes the lines below. The module is still `PropertyBased`, the original's own tests pass against it, and a seed written down for the original gives the same values here.
 
-* Works through Swift Testing, including on platforms without [Foundation](https://developer.apple.com/documentation/foundation) support
-* Contains a set of generators for all commonly-used types in the Swift standard library, as well as Dates, `OptionSet` and `CaseIterable` enums
-* Compose generators to create more complex inputs
-* Automatically [shrink](#shrinking) large inputs to easily digestable inputs, including for custom types without extra effort
-* Switch to specific failing cases with just [a single line](#using-fixed-seeds)
-
-## Requirements
-
-* Swift 6.2 (or Xcode 26)
-  * Limited support for Swift 6.1 and Xcode 16.3
-* Any platform supported by Swift Testing
-  * macOS 10.15+
-  * iOS/tvOS 13.0+, watchOS 6.0+, visionOS 1.0+
-  * Linux, Windows, etc.
-
-## Installation
-
-### When writing a Swift package:
-
-Add the following line to the dependencies array in your `Package.swift` file:
-```swift
-.package(url: "https://github.com/x-sheep/swift-property-based.git", from: "2.0.0")
-```
-
-Then add the following to your test target:
-```swift
-dependencies: [
-  .product(name: "PropertyBased", package: "swift-property-based"),
-]
-```
-
-### When writing an Xcode project:
-
-1. Open your Project
-2. Go to File > Add Package Dependencies...
-3. Paste the repository URL in the search field: `https://github.com/x-sheep/swift-property-based.git`
-
-## Examples
-
-Simple example:
-```swift
-import Testing
-import PropertyBased
-
-@Test func testDuplication() async {
-  await propertyCheck(input: Gen.int(in: 0...100)) { n in
-    #expect(n + n == n * 2)
-  }
-}
-```
-Example with multiple inputs, and a custom repeat count:
-```swift
-import Testing
-import PropertyBased
-
-let stringCreator: Generator<String, some Sequence> = Gen.letterOrNumber.string(of: 1...10)
-
-@Test func testStringRepeat() async {
-  await propertyCheck(count: 500, input: stringCreator, Gen.int(in: 0...5)) { str, n in
-    let actual = String(repeating: str, count: n)
-    #expect(actual.length == str.length * n)
-  }
-}
-```
-
-## Using fixed seeds
-
-It's possible that a test only fails on very specific inputs that don't trigger every time.
+| The original's name | What gives it here |
+|---|---|
+| `propertyCheck`: the search for the smallest value that still fails | [arbitrary](https://github.com/rule-codes/arbitrary), in place of the original's loop |
+| `zip` and `Shrink.Tuple`: the smaller values of several values together | [arbitrary](https://github.com/rule-codes/arbitrary) |
+| `.fixedSeed("…")`, `Xoshiro.currentSeed`: a seed as text | [ietf-rfc-4648](https://github.com/rule-codes/ietf-rfc-4648), in place of Foundation |
+| `Xoshiro`, `Gen` and the order in which values are drawn | the original's code, so that its seeds keep their values |
+| the other `Shrink` sequences, `Generator`, the traits | the original's code: users iterate, extend and name these types |
 
 ```swift
-@Test func failsSometimes() async {
-  await propertyCheck(input: Gen.int(in: 0...1000)) { n in
-    #expect(n < 990)
-  }
-}
+// The original
+.package(url: "https://github.com/x-sheep/swift-property-based.git", from: "2.1.0")
+.product(name: "PropertyBased", package: "swift-property-based")
+
+// This fork
+.package(url: "https://github.com/rule-forks/x-sheep-swift-property-based", branch: "main")
+.product(name: "PropertyBased", package: "x-sheep-swift-property-based")
 ```
 
-PropertyBased will report which input caused the failing case, and which seed was used:
-
-```
-Failure occured with input 992.
-Add `.fixedSeed("aKPPWDEafU0CGMDYHef/ETcbYUyjWQvRVP1DTNy6qJk=")` to the Test to reproduce this issue.
-```
-
-You can supply the fixed seed to reproduce the issue every time.
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
 
 ```swift
-@Test(.fixedSeed("aKPPWDEafU0CGMDYHef/ETcbYUyjWQvRVP1DTNy6qJk="))
-func failsSometimes() async {
-  await propertyCheck(input: Gen.int(in: 0...1000)) { n in
-    #expect(n < 990)
-  }
-}
+platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-# Shrinking
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it.
 
-When a failing case has been found, it's possible that the input is large and contrived, such as arrays with many elements. When _shrinking_ is enabled, PropertyBased will repeat a failing test until it finds the smallest possible input that still causes a failure.
+Where another dependency still takes the original, the root package also sets a mirror, with the original's URL exactly as that dependency writes it, `.git` included:
 
-For example, the following test fails when the given numbers sum to a value above a certain threshold:
-
-```swift
-@Test func checkSumInRange() async {
-  await propertyCheck(input: Gen.int(in: 0...100).array(of: 1...10)) { numbers in
-    let sum = numbers.reduce(0, +)
-    #expect(sum < 250)
-  }
-}
+```sh
+swift package config set-mirror --original https://github.com/x-sheep/swift-property-based.git --mirror https://github.com/rule-forks/x-sheep-swift-property-based
 ```
 
-The generator could come up with an array like `[63, 61, 33, 53, 97, 68, 23, 16]`, which sums to `414`. Ideally, we want to have an input that sums to exactly `250`.
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. No rule.codes package depends on this one.
 
-After shrinking, the new failing case is `[46, 97, 68, 23, 16]`, which sums to exactly `250`. The first few elements have been removed, while the middle element has been reduced to be closer to the edge. PropertyBased will output both the shrunk input and the original input:
+`rule codes fork input` gives both packages the same input, made from a seed by `Tests/Same Input`, and finds the one difference below.
 
-```
-Failure occured with input [46, 97, 68, 23, 16].
-(shrunk down from [63, 61, 33, 53, 97, 68, 23, 16] after 7 iterations)
-```
+## What differs from PropertyBased 2.1.0
 
-When using the built-in generators and the `zip` function, shrinkers will also be composed.
+- input `a seed with its padding in another place`: a seed's text ends here in the one `=` that RFC 4648 asks for. Foundation also reads a text with an `=` too many or before the last character, which the original never writes.
 
-The `.shrinking` TestTrait or SuiteTrait can be used to override shrinking behavior.
+## License
 
-# License
-
-Copyright (c) 2025-2026 Lennard Sprong.
-
-Includes a modified version of [swift-gen](https://github.com/pointfreeco/swift-gen), which is Copyright (c) 2019 Point-Free, Inc.
-
-No AI was used in the development of this project.
-
-[MIT License](./LICENSE)
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, the tests and the code marked above as the original's are Lennard Sprong's, with portions of Point-Free, Inc., under the MIT licence in `LICENSE-MIT`. One step of `Xoshiro` is adapted from Matt Gallagher's CwlUtils, under the ISC licence in `LICENSE-ISC`. Each file that comes from Point-Free or CwlUtils keeps its notice.

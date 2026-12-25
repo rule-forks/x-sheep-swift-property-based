@@ -1,41 +1,64 @@
-// swift-tools-version: 6.1
+// swift-tools-version: 6.4
 
 import PackageDescription
 
-#if swift(>=6.2)
-let shrinkByDefault = true
-#else
-let shrinkByDefault = false
-#endif
-
 let package = Package(
-    name: "PropertyBased",
-    platforms: [.macOS(.v10_15), .iOS(.v13), .tvOS(.v13), .watchOS(.v6), .macCatalyst(.v13), .visionOS(.v1)],
+    name: "x-sheep-swift-property-based",
+    platforms: [
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
+    ],
     products: [
-        .library(
-            name: "PropertyBased",
-            targets: ["PropertyBased"]
-        )
+        .library(name: "PropertyBased", targets: ["PropertyBased"])
     ],
     traits: [
-        .default(enabledTraits: shrinkByDefault ? ["EnableShrinking"] : []),
+        .default(enabledTraits: ["EnableShrinking"]),
         .trait(
             name: "EnableShrinking",
             description:
                 "This trait enables the shrinker by default. Regardless of this trait being set, you can use the shrinking() TestTrait to enable/disable the shrinker on a case-by-case basis."
         ),
     ],
-    dependencies: [],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/arbitrary", branch: "main"),
+        .package(url: "https://github.com/rule-codes/binary", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
+    ],
     targets: [
         .target(
             name: "PropertyBased",
-            dependencies: [],
-            exclude: ["PropertyCheck+Pack.swift.gyb", "Zip.swift.gyb"]
+            dependencies: [
+                .product(name: "Arbitrary", package: "arbitrary"),
+                .product(name: "Binary", package: "binary"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
+            ]
         ),
         .testTarget(
             name: "PropertyBasedTests",
-            dependencies: ["PropertyBased"],
+            dependencies: [.target(name: "PropertyBased")],
             exclude: ["ZipTests.swift.gyb"]
         ),
-    ]
+        .testTarget(
+            name: "PropertyBased Fork Tests",
+            dependencies: [.target(name: "PropertyBased")]
+        ),
+    ],
+    swiftLanguageModes: [.v6]
 )
+
+for target in package.targets where ![.system, .binary, .plugin, .macro, .test].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
+}

@@ -1,24 +1,19 @@
-//
-//  Shrink+Date.swift
-//  PropertyBased
-//
-//  Created by Lennard Sprong on 30/05/2025.
-//
-
 #if canImport(Foundation)
-import Foundation
+    public import Foundation
 
-extension Shrink {
-    /// Shrink a TimeInterval by rounding to seconds, then minutes, then 15 minute intervals.
-    public struct TruncateTime: Sequence, IteratorProtocol, Sendable, BitwiseCopyable {
-        public init(_ value: TimeInterval, roundUp: Bool) {
-            self.value = value
-            self.roundUp = roundUp
+    extension Shrink {
+        public struct TruncateTime: Sequence, IteratorProtocol, Sendable, BitwiseCopyable {
+            public init(_ value: TimeInterval, roundUp: Bool) {
+                self.value = value
+                self.roundUp = roundUp
+            }
+
+            public var value: TimeInterval
+            public let roundUp: Bool
         }
+    }
 
-        public var value: TimeInterval
-        public let roundUp: Bool
-
+    extension Shrink.TruncateTime {
         public mutating func next() -> TimeInterval? {
             let rounding: FloatingPointRoundingRule = roundUp ? .up : .down
 
@@ -43,6 +38,5 @@ extension Shrink {
             return nil
         }
     }
-}
 
 #endif

@@ -1,39 +1,9 @@
-//
-//  Gen+Frequency.swift
-//  PropertyBased
-//
-//  Created by Lennard Sprong on 20/06/2025.
-//
-
 extension Gen {
-    #if swift(>=6.2)
-    /// Produces a generator that randomly selects one of the provided generators.
-    ///
-    /// Every generator has an equal chance of being run.
-    ///
-    /// ## Precondition
-    /// At least one generator must be provided.
-    ///
-    /// ## Example
-    /// ```swift
-    /// enum Choice {
-    ///     case plain
-    ///     case number(Int)
-    ///     case text(String)
-    /// }
-    ///
-    /// Gen.oneOf(
-    ///     Gen.always(Choice.plain),
-    ///     Gen.int().map(Choice.number),
-    ///     Gen.lowercaseLetter.string(of: 8).map(Choice.text),
-    /// )
-    /// ```
-    ///
-    /// - Parameter generators: The generators to choose from.
-    /// - Returns: A new generator.
     @_documentation(visibility: internal)
     @available(swift 6.2)
-    public static func oneOf<Input>(_ generators: Generator<Value, AnySequence<Input>>...)
+    public static func oneOf<Input>(
+        _ generators: Generator<Value, AnySequence<Input>>...
+    )
         -> Generator<Value, AnySequence<(index: Int, value: Input)>>
     {
         return frequency(
@@ -41,28 +11,6 @@ extension Gen {
         )
     }
 
-    /// Produces a generator that randomly selects one of the provided generators, with a weighted distribution.
-    ///
-    /// ## Precondition
-    /// At least one generator with a weight above zero must be provided.
-    ///
-    /// ## Example
-    /// ```swift
-    /// enum Choice {
-    ///     case plain
-    ///     case number(Int)
-    ///     case text(String)
-    /// }
-    ///
-    /// Gen.frequency(
-    ///     (0.5, Gen.always(Choice.plain)),
-    ///     (1, Gen.int().map(Choice.number)),
-    ///     (2, Gen.lowercaseLetter.string(of: 8).map(Choice.text)),
-    /// )
-    /// ```
-    ///
-    /// - Parameter generators: The generators to choose from, with a weight for each.
-    /// - Returns: A new generator.
     @_documentation(visibility: internal)
     @available(swift 6.2)
     public static func frequency<Input>(
@@ -83,7 +31,7 @@ extension Gen {
         precondition(total > 0, "At least one generator with a weight above 0 must be specified.")
 
         return Generator(
-            run: { [total] rng, limit in
+            run: { [total] rng, limit throws(GeneratorError) in
                 let pick = FloatLiteralType.random(in: 0..<total, using: &rng)
                 let index = options.firstIndex { $0.limit > pick }! as Int
 
@@ -101,38 +49,13 @@ extension Gen {
         )
     }
 
-    #endif  // swift(>=6.2)
-
-    /// Produces a generator that randomly selects one of the provided generators.
-    ///
-    /// Every generator has an equal chance of being run.
-    ///
-    /// ## Precondition
-    /// At least one generator must be provided.
-    ///
-    /// ## Example
-    /// ```swift
-    /// enum Choice {
-    ///     case plain
-    ///     case number(Int)
-    ///     case text(String)
-    /// }
-    ///
-    /// Gen.oneOf(
-    ///     Gen.always(Choice.plain),
-    ///     Gen.int().map(Choice.number),
-    ///     Gen.lowercaseLetter.string(of: 8).map(Choice.text),
-    /// )
-    /// ```
-    ///
-    /// - Parameter generators: The generators to choose from.
-    /// - Returns: A new generator.
     @available(swift 6.2)
     @_disfavoredOverload
-    public static func oneOf<each Seq: Sequence>(_ generators: repeat Generator<Value, each Seq>)
+    public static func oneOf<each Seq: Sequence>(
+        _ generators: repeat Generator<Value, each Seq>
+    )
         -> Generator<Value, AnySequence<(index: Int, value: Any)>>
     {
-        #if swift(>=6.2)
         var gens: [(weight: FloatLiteralType, gen: Generator<Value, AnySequence<Any>>)] = []
 
         for gen in repeat each generators {
@@ -140,33 +63,8 @@ extension Gen {
         }
 
         return frequency(gens)
-        #else
-        fatalError("Not supported by Swift compiler below 6.2")
-        #endif
     }
 
-    /// Produces a generator that randomly selects one of the provided generators, with a weighted distribution.
-    ///
-    /// ## Precondition
-    /// At least one generator with a weight above zero must be provided.
-    ///
-    /// ## Example
-    /// ```swift
-    /// enum Choice {
-    ///     case plain
-    ///     case number(Int)
-    ///     case text(String)
-    /// }
-    ///
-    /// Gen.frequency(
-    ///     (0.5, Gen.always(Choice.plain)),
-    ///     (1, Gen.int().map(Choice.number)),
-    ///     (2, Gen.lowercaseLetter.string(of: 8).map(Choice.text)),
-    /// )
-    /// ```
-    ///
-    /// - Parameter generators: The generators to choose from, with a weight for each.
-    /// - Returns: A new generator.
     @available(swift 6.2)
     @_disfavoredOverload
     public static func frequency<each Seq: Sequence>(
@@ -174,7 +72,6 @@ extension Gen {
     )
         -> Generator<Value, AnySequence<(index: Int, value: Any)>>
     {
-        #if swift(>=6.2)
         var gens: [(weight: FloatLiteralType, gen: Generator<Value, AnySequence<Any>>)] = []
 
         for (weight, gen) in repeat each generators {
@@ -182,8 +79,5 @@ extension Gen {
         }
 
         return frequency(gens)
-        #else
-        fatalError("Not supported by Swift compiler below 6.2")
-        #endif
     }
 }

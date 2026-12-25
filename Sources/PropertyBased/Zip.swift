@@ -1,18 +1,3 @@
-// Auto-generated from Zip.swift.gyb
-
-// Yes, I very much would like to use Swift's parameter packing here,
-// but there is currently a compiler crash when trying to evaluate the `Gen` type,
-// which needs to read from the Value type pack twice. There is also no way to work around it
-// by only packing the Sequence type, since same-type constraints are not currently supported by Swift.
-//
-// These functions will all be removed as soon as it can be fully expressed using a parameter pack.
-
-/// Combines multiple generators into a single one.
-///
-/// - Parameters:
-///   - p0: A generator of `OutA`s.
-///   - p1: A generator of `OutB`s.
-/// - Returns: A generator of tuples.
 @inlinable
 public func zip<InA, InB, OutA, OutB>(
     _ p0: Generator<OutA, some Sequence<InA>>,
@@ -22,7 +7,7 @@ public func zip<InA, InB, OutA, OutB>(
     Shrink.Tuple<(InA, InB)>
 > {
     return .init(
-        run: { rng, limit in
+        run: { rng, limit throws(GeneratorError) in
             try (
                 p0.runFull(&rng, limit).input,
                 p1.runFull(&rng, limit).input,
@@ -38,16 +23,10 @@ public func zip<InA, InB, OutA, OutB>(
                 true
             else { return nil }
             return (r0, r1)
-        })
+        }
+    )
 }
 
-/// Combines multiple generators into a single one.
-///
-/// - Parameters:
-///   - p0: A generator of `OutA`s.
-///   - p1: A generator of `OutB`s.
-///   - p2: A generator of `OutC`s.
-/// - Returns: A generator of tuples.
 @_documentation(visibility: private)
 @inlinable
 public func zip<InA, InB, InC, OutA, OutB, OutC>(
@@ -59,7 +38,7 @@ public func zip<InA, InB, InC, OutA, OutB, OutC>(
     Shrink.Tuple<(InA, InB, InC)>
 > {
     return .init(
-        run: { rng, limit in
+        run: { rng, limit throws(GeneratorError) in
             try (
                 p0.runFull(&rng, limit).input,
                 p1.runFull(&rng, limit).input,
@@ -77,17 +56,10 @@ public func zip<InA, InB, InC, OutA, OutB, OutC>(
                 true
             else { return nil }
             return (r0, r1, r2)
-        })
+        }
+    )
 }
 
-/// Combines multiple generators into a single one.
-///
-/// - Parameters:
-///   - p0: A generator of `OutA`s.
-///   - p1: A generator of `OutB`s.
-///   - p2: A generator of `OutC`s.
-///   - p3: A generator of `OutD`s.
-/// - Returns: A generator of tuples.
 @_documentation(visibility: private)
 @inlinable
 public func zip<InA, InB, InC, InD, OutA, OutB, OutC, OutD>(
@@ -100,7 +72,7 @@ public func zip<InA, InB, InC, InD, OutA, OutB, OutC, OutD>(
     Shrink.Tuple<(InA, InB, InC, InD)>
 > {
     return .init(
-        run: { rng, limit in
+        run: { rng, limit throws(GeneratorError) in
             try (
                 p0.runFull(&rng, limit).input,
                 p1.runFull(&rng, limit).input,
@@ -120,18 +92,10 @@ public func zip<InA, InB, InC, InD, OutA, OutB, OutC, OutD>(
                 true
             else { return nil }
             return (r0, r1, r2, r3)
-        })
+        }
+    )
 }
 
-/// Combines multiple generators into a single one.
-///
-/// - Parameters:
-///   - p0: A generator of `OutA`s.
-///   - p1: A generator of `OutB`s.
-///   - p2: A generator of `OutC`s.
-///   - p3: A generator of `OutD`s.
-///   - p4: A generator of `OutE`s.
-/// - Returns: A generator of tuples.
 @_documentation(visibility: private)
 @inlinable
 public func zip<InA, InB, InC, InD, InE, OutA, OutB, OutC, OutD, OutE>(
@@ -145,7 +109,7 @@ public func zip<InA, InB, InC, InD, InE, OutA, OutB, OutC, OutD, OutE>(
     Shrink.Tuple<(InA, InB, InC, InD, InE)>
 > {
     return .init(
-        run: { rng, limit in
+        run: { rng, limit throws(GeneratorError) in
             try (
                 p0.runFull(&rng, limit).input,
                 p1.runFull(&rng, limit).input,
@@ -167,19 +131,10 @@ public func zip<InA, InB, InC, InD, InE, OutA, OutB, OutC, OutD, OutE>(
                 true
             else { return nil }
             return (r0, r1, r2, r3, r4)
-        })
+        }
+    )
 }
 
-/// Combines multiple generators into a single one.
-///
-/// - Parameters:
-///   - p0: A generator of `OutA`s.
-///   - p1: A generator of `OutB`s.
-///   - p2: A generator of `OutC`s.
-///   - p3: A generator of `OutD`s.
-///   - p4: A generator of `OutE`s.
-///   - p5: A generator of `OutF`s.
-/// - Returns: A generator of tuples.
 @_documentation(visibility: private)
 @inlinable
 public func zip<InA, InB, InC, InD, InE, InF, OutA, OutB, OutC, OutD, OutE, OutF>(
@@ -194,7 +149,7 @@ public func zip<InA, InB, InC, InD, InE, InF, OutA, OutB, OutC, OutD, OutE, OutF
     Shrink.Tuple<(InA, InB, InC, InD, InE, InF)>
 > {
     return .init(
-        run: { rng, limit in
+        run: { rng, limit throws(GeneratorError) in
             try (
                 p0.runFull(&rng, limit).input,
                 p1.runFull(&rng, limit).input,
@@ -206,7 +161,14 @@ public func zip<InA, InB, InC, InD, InE, InF, OutA, OutB, OutC, OutD, OutE, OutF
         },
         shrink: { tuple in
             Shrink.shrinkTuple(
-                tuple, shrinkers: p0._shrinker, p1._shrinker, p2._shrinker, p3._shrinker, p4._shrinker, p5._shrinker)
+                tuple,
+                shrinkers: p0._shrinker,
+                p1._shrinker,
+                p2._shrinker,
+                p3._shrinker,
+                p4._shrinker,
+                p5._shrinker
+            )
         },
         finalResult: { input in
             guard
@@ -219,20 +181,10 @@ public func zip<InA, InB, InC, InD, InE, InF, OutA, OutB, OutC, OutD, OutE, OutF
                 true
             else { return nil }
             return (r0, r1, r2, r3, r4, r5)
-        })
+        }
+    )
 }
 
-/// Combines multiple generators into a single one.
-///
-/// - Parameters:
-///   - p0: A generator of `OutA`s.
-///   - p1: A generator of `OutB`s.
-///   - p2: A generator of `OutC`s.
-///   - p3: A generator of `OutD`s.
-///   - p4: A generator of `OutE`s.
-///   - p5: A generator of `OutF`s.
-///   - p6: A generator of `OutG`s.
-/// - Returns: A generator of tuples.
 @_documentation(visibility: private)
 @inlinable
 public func zip<InA, InB, InC, InD, InE, InF, InG, OutA, OutB, OutC, OutD, OutE, OutF, OutG>(
@@ -248,7 +200,7 @@ public func zip<InA, InB, InC, InD, InE, InF, InG, OutA, OutB, OutC, OutD, OutE,
     Shrink.Tuple<(InA, InB, InC, InD, InE, InF, InG)>
 > {
     return .init(
-        run: { rng, limit in
+        run: { rng, limit throws(GeneratorError) in
             try (
                 p0.runFull(&rng, limit).input,
                 p1.runFull(&rng, limit).input,
@@ -261,8 +213,15 @@ public func zip<InA, InB, InC, InD, InE, InF, InG, OutA, OutB, OutC, OutD, OutE,
         },
         shrink: { tuple in
             Shrink.shrinkTuple(
-                tuple, shrinkers: p0._shrinker, p1._shrinker, p2._shrinker, p3._shrinker, p4._shrinker, p5._shrinker,
-                p6._shrinker)
+                tuple,
+                shrinkers: p0._shrinker,
+                p1._shrinker,
+                p2._shrinker,
+                p3._shrinker,
+                p4._shrinker,
+                p5._shrinker,
+                p6._shrinker
+            )
         },
         finalResult: { input in
             guard
@@ -276,21 +235,10 @@ public func zip<InA, InB, InC, InD, InE, InF, InG, OutA, OutB, OutC, OutD, OutE,
                 true
             else { return nil }
             return (r0, r1, r2, r3, r4, r5, r6)
-        })
+        }
+    )
 }
 
-/// Combines multiple generators into a single one.
-///
-/// - Parameters:
-///   - p0: A generator of `OutA`s.
-///   - p1: A generator of `OutB`s.
-///   - p2: A generator of `OutC`s.
-///   - p3: A generator of `OutD`s.
-///   - p4: A generator of `OutE`s.
-///   - p5: A generator of `OutF`s.
-///   - p6: A generator of `OutG`s.
-///   - p7: A generator of `OutH`s.
-/// - Returns: A generator of tuples.
 @_documentation(visibility: private)
 @inlinable
 public func zip<InA, InB, InC, InD, InE, InF, InG, InH, OutA, OutB, OutC, OutD, OutE, OutF, OutG, OutH>(
@@ -307,7 +255,7 @@ public func zip<InA, InB, InC, InD, InE, InF, InG, InH, OutA, OutB, OutC, OutD, 
     Shrink.Tuple<(InA, InB, InC, InD, InE, InF, InG, InH)>
 > {
     return .init(
-        run: { rng, limit in
+        run: { rng, limit throws(GeneratorError) in
             try (
                 p0.runFull(&rng, limit).input,
                 p1.runFull(&rng, limit).input,
@@ -321,8 +269,16 @@ public func zip<InA, InB, InC, InD, InE, InF, InG, InH, OutA, OutB, OutC, OutD, 
         },
         shrink: { tuple in
             Shrink.shrinkTuple(
-                tuple, shrinkers: p0._shrinker, p1._shrinker, p2._shrinker, p3._shrinker, p4._shrinker, p5._shrinker,
-                p6._shrinker, p7._shrinker)
+                tuple,
+                shrinkers: p0._shrinker,
+                p1._shrinker,
+                p2._shrinker,
+                p3._shrinker,
+                p4._shrinker,
+                p5._shrinker,
+                p6._shrinker,
+                p7._shrinker
+            )
         },
         finalResult: { input in
             guard
@@ -337,22 +293,10 @@ public func zip<InA, InB, InC, InD, InE, InF, InG, InH, OutA, OutB, OutC, OutD, 
                 true
             else { return nil }
             return (r0, r1, r2, r3, r4, r5, r6, r7)
-        })
+        }
+    )
 }
 
-/// Combines multiple generators into a single one.
-///
-/// - Parameters:
-///   - p0: A generator of `OutA`s.
-///   - p1: A generator of `OutB`s.
-///   - p2: A generator of `OutC`s.
-///   - p3: A generator of `OutD`s.
-///   - p4: A generator of `OutE`s.
-///   - p5: A generator of `OutF`s.
-///   - p6: A generator of `OutG`s.
-///   - p7: A generator of `OutH`s.
-///   - p8: A generator of `OutI`s.
-/// - Returns: A generator of tuples.
 @_documentation(visibility: private)
 @inlinable
 public func zip<InA, InB, InC, InD, InE, InF, InG, InH, InI, OutA, OutB, OutC, OutD, OutE, OutF, OutG, OutH, OutI>(
@@ -370,7 +314,7 @@ public func zip<InA, InB, InC, InD, InE, InF, InG, InH, InI, OutA, OutB, OutC, O
     Shrink.Tuple<(InA, InB, InC, InD, InE, InF, InG, InH, InI)>
 > {
     return .init(
-        run: { rng, limit in
+        run: { rng, limit throws(GeneratorError) in
             try (
                 p0.runFull(&rng, limit).input,
                 p1.runFull(&rng, limit).input,
@@ -385,8 +329,17 @@ public func zip<InA, InB, InC, InD, InE, InF, InG, InH, InI, OutA, OutB, OutC, O
         },
         shrink: { tuple in
             Shrink.shrinkTuple(
-                tuple, shrinkers: p0._shrinker, p1._shrinker, p2._shrinker, p3._shrinker, p4._shrinker, p5._shrinker,
-                p6._shrinker, p7._shrinker, p8._shrinker)
+                tuple,
+                shrinkers: p0._shrinker,
+                p1._shrinker,
+                p2._shrinker,
+                p3._shrinker,
+                p4._shrinker,
+                p5._shrinker,
+                p6._shrinker,
+                p7._shrinker,
+                p8._shrinker
+            )
         },
         finalResult: { input in
             guard
@@ -402,27 +355,33 @@ public func zip<InA, InB, InC, InD, InE, InF, InG, InH, InI, OutA, OutB, OutC, O
                 true
             else { return nil }
             return (r0, r1, r2, r3, r4, r5, r6, r7, r8)
-        })
+        }
+    )
 }
 
-/// Combines multiple generators into a single one.
-///
-/// - Parameters:
-///   - p0: A generator of `OutA`s.
-///   - p1: A generator of `OutB`s.
-///   - p2: A generator of `OutC`s.
-///   - p3: A generator of `OutD`s.
-///   - p4: A generator of `OutE`s.
-///   - p5: A generator of `OutF`s.
-///   - p6: A generator of `OutG`s.
-///   - p7: A generator of `OutH`s.
-///   - p8: A generator of `OutI`s.
-///   - p9: A generator of `OutJ`s.
-/// - Returns: A generator of tuples.
 @_documentation(visibility: private)
 @inlinable
 public func zip<
-    InA, InB, InC, InD, InE, InF, InG, InH, InI, InJ, OutA, OutB, OutC, OutD, OutE, OutF, OutG, OutH, OutI, OutJ
+    InA,
+    InB,
+    InC,
+    InD,
+    InE,
+    InF,
+    InG,
+    InH,
+    InI,
+    InJ,
+    OutA,
+    OutB,
+    OutC,
+    OutD,
+    OutE,
+    OutF,
+    OutG,
+    OutH,
+    OutI,
+    OutJ
 >(
     _ p0: Generator<OutA, some Sequence<InA>>,
     _ p1: Generator<OutB, some Sequence<InB>>,
@@ -439,7 +398,7 @@ public func zip<
     Shrink.Tuple<(InA, InB, InC, InD, InE, InF, InG, InH, InI, InJ)>
 > {
     return .init(
-        run: { rng, limit in
+        run: { rng, limit throws(GeneratorError) in
             try (
                 p0.runFull(&rng, limit).input,
                 p1.runFull(&rng, limit).input,
@@ -455,8 +414,18 @@ public func zip<
         },
         shrink: { tuple in
             Shrink.shrinkTuple(
-                tuple, shrinkers: p0._shrinker, p1._shrinker, p2._shrinker, p3._shrinker, p4._shrinker, p5._shrinker,
-                p6._shrinker, p7._shrinker, p8._shrinker, p9._shrinker)
+                tuple,
+                shrinkers: p0._shrinker,
+                p1._shrinker,
+                p2._shrinker,
+                p3._shrinker,
+                p4._shrinker,
+                p5._shrinker,
+                p6._shrinker,
+                p7._shrinker,
+                p8._shrinker,
+                p9._shrinker
+            )
         },
         finalResult: { input in
             guard
@@ -473,5 +442,6 @@ public func zip<
                 true
             else { return nil }
             return (r0, r1, r2, r3, r4, r5, r6, r7, r8, r9)
-        })
+        }
+    )
 }
