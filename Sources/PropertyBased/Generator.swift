@@ -234,7 +234,7 @@ extension Generator {
         )
     {
         var arng: any SeededRandomNumberGenerator = rng
-        defer { rng = restored(arng) }
+        defer { if let advanced = arng as? G { rng = advanced } }
 
         var attempts = 0
 
