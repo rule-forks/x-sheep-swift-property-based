@@ -54,8 +54,13 @@ extension Xoshiro: SeededRandomNumberGenerator {
     }
 
     public var currentSeed: String {
-        let bytes = [state.0, state.1, state.2, state.3].flatMap { word -> [Byte] in word.bytes() }
-        return IETF.RFC.`4648`.Base64.Wrapper(bytes).encoded()
+        var bytes: [Byte] = []
+        bytes.reserveCapacity(32)
+        state.0.bytes(into: &bytes)
+        state.1.bytes(into: &bytes)
+        state.2.bytes(into: &bytes)
+        state.3.bytes(into: &bytes)
+        return bytes.span.base64.encoded()
     }
 
     var traitHint: String {
