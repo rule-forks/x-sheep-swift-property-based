@@ -1,8 +1,8 @@
 # x-sheep-swift-property-based
 
-Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
+A fork of [x-sheep/swift-property-based](https://github.com/x-sheep/swift-property-based) 2.1.0: its API over rule.codes' packages. Not affiliated with x-sheep.
 
-A fork of `x-sheep/swift-property-based`. Not affiliated with `x-sheep`.
+The original is the work of x-sheep, under the MIT licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-MIT`). A part of it is under the ISC licence (`LICENSE-ISC`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
 The API of [PropertyBased](https://github.com/x-sheep/swift-property-based) 2.1.0, over rule.codes: tests that run on many random values, and that reduce a failing value to a small one.
 
@@ -50,6 +50,12 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 
 - input `a seed with its padding in another place`: a seed's text ends here in the one `=` that RFC 4648 asks for. Foundation also reads a text with an `=` too many or before the last character, which the original never writes.
 
+## Notice
+
+The names, the tests and the code marked above as the original's are Lennard Sprong's, with portions of Point-Free, Inc., under the MIT licence in `LICENSE-MIT`. One step of `Xoshiro` is adapted from Matt Gallagher's CwlUtils, under the ISC licence in `LICENSE-ISC`. Each file that comes from Point-Free or CwlUtils keeps its notice.
+
 ## License
 
-This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, the tests and the code marked above as the original's are Lennard Sprong's, with portions of Point-Free, Inc., under the MIT licence in `LICENSE-MIT`. One step of `Xoshiro` is adapted from Matt Gallagher's CwlUtils, under the ISC licence in `LICENSE-ISC`. Each file that comes from Point-Free or CwlUtils keeps its notice.
+- rule.codes' own code: the AGPL 3.0 only (`LICENSE`), or the [commercial licence](https://rule.codes/licence), which is not on sale yet.
+- The original's code: the MIT licence (`LICENSE-MIT`).
+- A part of the original: the ISC licence (`LICENSE-ISC`).
